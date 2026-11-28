@@ -3391,11 +3391,19 @@ function ledFollowed(e, other) {
 // finger moves the table itself, and a touch screen draws no bar in the
 // box, so there it stood as an empty band at the screen's foot (#4943)
 const ledTouch = matchMedia("(hover: none) and (pointer: coarse)");
+// the engine the @supports (-moz-appearance: none) rule in app.css targets
+const mozBar = CSS.supports("-moz-appearance", "none");
 function ledHScroll() {
   const wrap = $("#ledWrap"), bar = $("#ledHScroll");
   const over = !!wrap.querySelector("table") && wrap.scrollWidth > wrap.clientWidth + 1 && !ledTouch.matches;
   bar.hidden = !over;
   if (!over) return;
+  // in a Firefox the bar's flex width isn't the table's client width (the
+  // view's vertical bar is measured differently), so the formula below
+  // gave its content a different width than Chromium's and the thumb came
+  // out long and thin (#8108). Pin the track to the table's own width there
+  // only; Chromium's flex sizing already matches and is left alone.
+  if (mozBar) bar.style.width = wrap.clientWidth + "px";
   bar.firstElementChild.style.width = wrap.scrollWidth - wrap.clientWidth + bar.clientWidth + "px";
   ledFollow(bar, wrap);
   // a sticky box keeps clear of its scroller's padding, so at bottom 0 it

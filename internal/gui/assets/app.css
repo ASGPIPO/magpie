@@ -1864,6 +1864,10 @@ body.masked :hover > .acct-eye, body.masked .pq-card:hover .acct-eye, body.maske
 /* its own scrollbar is at the table's foot, fifty rows down and out of
    sight (#799): this one stands in for it, held at the bottom of the window
    while the table is in it, and drawn always, the Mac's overlay one too */
+/* the stand-in is the only bar: Firefox draws nothing of ::-webkit-scrollbar,
+   so the table's own came back under it (#8108, ASGPIPO). The standard property
+   hides it there, and the rule below still hides it in a Chromium too old for it */
+.led-wrap { scrollbar-width: none; }
 .led-wrap::-webkit-scrollbar { height: 0; }
 .led-hscroll { position: sticky; bottom: 0; z-index: 2; overflow-x: auto; overflow-y: hidden; height: 12px; margin-top: 2px; background: var(--bg); }
 .led-hscroll[hidden] { display: none; }
@@ -1872,6 +1876,10 @@ body.masked :hover > .acct-eye, body.masked .pq-card:hover .acct-eye, body.maske
 .led-hscroll::-webkit-scrollbar-thumb { background: var(--faint); border: 2px solid transparent; border-radius: 10px; background-clip: padding-box; }
 .led-hscroll::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
 .led-hscroll::-webkit-scrollbar-button, .led-hscroll::-webkit-scrollbar-corner { display: none; }
+/* the same thin thumb in a Firefox, which draws none of the rules above.
+   Chromium set this way drops every ::-webkit-scrollbar rule (as .heat-scroll's
+   note says), so it stays where only Firefox reads it (#8108) */
+@supports (-moz-appearance: none) { .led-hscroll { scrollbar-width: thin; scrollbar-color: var(--faint) transparent; } }
 .reads-note { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .reads-note p { margin: 0; }
 .reads-later { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 9px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }

@@ -3,6 +3,8 @@
 // scrollbar is at its foot, fifty rows down (mintonight, #799): a scrollbar
 // stands in for it at the bottom of the window while the table is in sight,
 // moves the table sideways and follows it, and is gone when the table fits.
+// The table's own bar is hidden in the standard way too, for a Firefox that
+// draws nothing of ::-webkit-scrollbar (#8108).
 // A request's own page says how it went and how long it took, and links to
 // its routing, so neither needs the columns out of sight. English and Chinese;
 // no backend, the API is faked.
@@ -75,6 +77,9 @@ for (const engine of (process.env.BROWSER ? [process.env.BROWSER] : ["chromium",
 
         const wrap = p.locator("#ledWrap"), bar = p.locator("#ledHScroll");
         assert(await wrap.evaluate((e) => e.scrollWidth > e.clientWidth + 50), "the table is wider than the window");
+        // with no bar of its own under the stand-in: Firefox draws none of
+        // ::-webkit-scrollbar, so its own came back (#8108)
+        assert.equal(await wrap.evaluate((e) => getComputedStyle(e).scrollbarWidth), "none", "the table's own scrollbar is hidden");
         // the table's top rows are in sight, its foot is not, and the bar is
         // at the bottom of the window, under the rows in sight
         await reader.inView(p, p.locator(".led tbody tr.led-row").nth(2));
